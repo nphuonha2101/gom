@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <link rel="stylesheet" href="styles.css">
+  <title>Gom</title>
+</head>
+<body>
+  <div class="app-shell">
+    <header id="titlebar" class="titlebar">
+      <div class="brand-mark" aria-label="Gom">
+        <img class="brand-icon" src="icon.png" width="23" height="23" alt="">
+      </div>
+
+      <div class="nav-cluster no-drag" aria-label="Điều hướng">
+        <button id="back-button" class="chrome-button" type="button" aria-label="Quay lại" title="Quay lại (Alt+Left)" disabled></button>
+        <button id="forward-button" class="chrome-button" type="button" aria-label="Đi tiếp" title="Đi tiếp (Alt+Right)" disabled></button>
+        <button id="reload-button" class="chrome-button" type="button" aria-label="Tải lại" title="Tải lại (Ctrl+R)" disabled></button>
+      </div>
+
+      <div class="page-identity">
+        <span id="active-icon" class="app-icon active-app-icon tone-0" aria-hidden="true"></span>
+        <span id="active-name" class="active-name">Gom</span>
+        <span id="split-partner" class="split-partner" hidden>
+          <span class="split-slash">/</span>
+          <span id="split-partner-name"></span>
+        </span>
+        <span id="nav-status" class="status-indicator" data-status="idle" aria-label="Đang khởi động"></span>
+      </div>
+
+      <div class="titlebar-drag" aria-hidden="true"></div>
+      <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+      <div id="find-bar" class="find-bar no-drag" hidden>
+        <span id="find-icon" class="find-icon" aria-hidden="true"></span>
+        <input id="find-input" type="text" placeholder="Tìm trong trang…" autocomplete="off" spellcheck="false">
+        <span id="find-count" class="find-count" aria-live="polite"></span>
+        <button id="find-prev" class="chrome-button" type="button" aria-label="Kết quả trước" title="Kết quả trước (Shift+Enter)"></button>
+        <button id="find-next" class="chrome-button" type="button" aria-label="Kết quả sau" title="Kết quả sau (Enter)"></button>
+        <button id="find-close" class="chrome-button" type="button" aria-label="Đóng tìm kiếm" title="Đóng (Esc)"></button>
+      </div>
+
+      <div class="titlebar-tools no-drag">
+        <button id="split-button" class="chrome-button" type="button" aria-label="Chia đôi màn hình" title="Chia đôi màn hình" aria-pressed="false"></button>
+        <button id="search-button" class="chrome-button" type="button" aria-label="Chuyển ứng dụng" title="Chuyển ứng dụng (Ctrl+K)"></button>
+        <button id="dnd-button" class="chrome-button" type="button" aria-label="Tắt thông báo" title="Tắt thông báo (DND)" aria-pressed="false"></button>
+        <button id="settings-button" class="chrome-button" type="button" aria-label="Cài đặt" title="Cài đặt (Ctrl+,)"></button>
+        <button id="download-button" class="chrome-button" type="button" aria-label="Tải xuống" title="Tải xuống (Ctrl+J)"></button>
+        <button id="external-button" class="chrome-button" type="button" aria-label="Mở trong trình duyệt" title="Mở trong trình duyệt" disabled></button>
+      </div>
+
+      <div class="window-controls no-drag">
+        <button id="minimize-button" class="window-button" type="button" aria-label="Thu nhỏ" title="Thu nhỏ"></button>
+        <button id="maximize-button" class="window-button" type="button" aria-label="Phóng to" title="Phóng to"></button>
+        <button id="close-button" class="window-button close-button" type="button" aria-label="Ẩn xuống khay" title="Ẩn xuống khay"></button>
+      </div>
+    </header>
+
+    <aside class="rail" aria-label="Ứng dụng">
+      <nav id="app-list" class="rail-apps" aria-label="Danh sách ứng dụng"></nav>
+      <div class="rail-footer">
+        <button id="add-app-button" class="rail-add" type="button" aria-label="Thêm web app" title="Thêm web app"></button>
+      </div>
+    </aside>
+
+    <main class="workspace">
+      <div id="empty-state" class="empty-state">
+        <svg viewBox="0 0 28 28" width="28" height="28" aria-hidden="true">
+          <rect x="1" y="1" width="26" height="26" rx="8" fill="none" stroke="currentColor" opacity="0.5"/>
+          <path d="M8 9h12v9H8z" fill="none" stroke="currentColor" opacity="0.75"/>
+        </svg>
+        <span>Chọn một ứng dụng</span>
+      </div>
+
+      <div id="splitter" class="splitter" role="separator" aria-orientation="vertical" aria-label="Kéo để đổi kích thước hai khung" tabindex="0" hidden>
+        <span class="splitter-grip" aria-hidden="true"></span>
+      </div>
+
+      <section id="overlay" class="overlay" hidden aria-label="Bảng điều khiển">
+        <div id="switcher-panel" class="switcher-panel" role="dialog" aria-modal="true" aria-label="Chuyển ứng dụng">
+          <div class="switcher-input-row">
+            <span id="switcher-search-icon" class="switcher-search-icon" aria-hidden="true"></span>
+            <input id="command-input" type="text" placeholder="Chuyển ứng dụng…" autocomplete="off" spellcheck="false" aria-controls="command-list" aria-expanded="true" role="combobox" aria-autocomplete="list">
+            <kbd>Esc</kbd>
+          </div>
+          <div id="command-list" class="command-list" role="listbox" aria-label="Ứng dụng"></div>
+          <div id="command-empty" class="command-empty" hidden>Không tìm thấy ứng dụng</div>
+          <div class="switcher-hint">
+            <span><kbd>↑</kbd><kbd>↓</kbd> di chuyển</span>
+            <span><kbd>Enter</kbd> mở</span>
+          </div>
+        </div>
+
+        <div id="add-panel" class="add-panel" role="dialog" aria-modal="true" aria-labelledby="add-panel-title" hidden>
+          <div class="add-panel-heading">
+            <h2 id="add-panel-title">Thêm web app</h2>
+            <button id="close-add-panel" class="chrome-button" type="button" aria-label="Đóng" title="Đóng"></button>
+          </div>
+          <form id="add-app-form">
+            <label for="custom-name">Tên</label>
+            <input id="custom-name" name="name" type="text" maxlength="40" placeholder="Ví dụ: Reddit" required autocomplete="off">
+            <label for="custom-url">URL</label>
+            <input id="custom-url" name="url" type="url" placeholder="https://www.reddit.com/" required autocomplete="off" spellcheck="false">
+            <p id="add-form-error" class="form-error" role="alert" hidden></p>
+            <div class="form-actions">
+              <button id="cancel-add-app" class="button secondary" type="button">Hủy</button>
+              <button id="submit-add-app" class="button primary" type="submit">Thêm và mở</button>
+            </div>
+          </form>
+        </div>
+
+        <div id="settings-panel" class="settings-panel" role="dialog" aria-modal="true" aria-labelledby="settings-title" hidden>
+          <div class="settings-heading">
+            <h2 id="settings-title">Cài đặt</h2>
+            <button id="close-settings" class="chrome-button" type="button" aria-label="Đóng" title="Đóng"></button>
+          </div>
+          <div class="settings-body">
+            <section class="settings-section">
+              <h3>Chung</h3>
+              <label class="settings-row" for="setting-autostart">
+                <span>
+                  <span class="settings-label">Khởi động cùng hệ thống</span>
+                  <span class="settings-hint">Tự mở Gom khi đăng nhập</span>
+                </span>
+                <input id="setting-autostart" type="checkbox">
+              </label>
+              <label class="settings-row" for="setting-start-hidden">
+                <span>
+                  <span class="settings-label">Khởi động ẩn</span>
+                  <span class="settings-hint">Chỉ hiện icon ở khay khi mở Gom</span>
+                </span>
+                <input id="setting-start-hidden" type="checkbox">
+              </label>
+              <label class="settings-row" for="setting-close-tray">
+                <span>
+                  <span class="settings-label">Đóng xuống khay</span>
+                  <span class="settings-hint">Bật: nút đóng chỉ ẩn cửa sổ, không thoát app</span>
+                </span>
+                <input id="setting-close-tray" type="checkbox">
+              </label>
+              <label class="settings-row" for="setting-max-live">
+                <span>
+                  <span class="settings-label">App chạy nền</span>
+                  <span class="settings-hint">Số app giữ trong RAM (1–3)</span>
+                </span>
+                <select id="setting-max-live">
+                  <option value="1">1</option>
+                  <option value="2">2</option>
+                  <option value="3">3</option>
+                </select>
+              </label>
+            </section>
+
+            <section class="settings-section">
+              <h3>Thông báo</h3>
+              <label class="settings-row" for="setting-dnd">
+                <span>
+                  <span class="settings-label">Tắt thông báo (DND)</span>
+                  <span class="settings-hint">Tắt âm thanh và thông báo từ mọi app</span>
+                </span>
+                <input id="setting-dnd" type="checkbox">
+              </label>
+            </section>
+
+            <section class="settings-section">
+              <h3>Phím tắt</h3>
+              <label class="settings-row" for="setting-shortcut-enabled">
+                <span>
+                  <span class="settings-label">Phím tắt toàn cục</span>
+                  <span class="settings-hint">Ẩn/hiện Gom từ bất kỳ đâu</span>
+                </span>
+                <input id="setting-shortcut-enabled" type="checkbox">
+              </label>
+              <label class="settings-row settings-row-stack" for="setting-shortcut">
+                <span class="settings-label">Tổ hợp phím</span>
+                <input id="setting-shortcut" type="text" maxlength="80" autocomplete="off" spellcheck="false" placeholder="Super+Shift+G">
+              </label>
+              <p class="settings-note">Ví dụ: Super+Shift+G, Ctrl+Alt+G. Trên Wayland, một số tổ hợp có thể bị hệ thống giữ.</p>
+              <p id="settings-shortcut-status" class="settings-note"></p>
+            </section>
+
+            <section class="settings-section">
+              <h3>Cập nhật</h3>
+              <label class="settings-row settings-row-stack" for="setting-update-repo">
+                <span class="settings-label">Repo GitHub</span>
+                <input id="setting-update-repo" type="text" maxlength="120" autocomplete="off" spellcheck="false" placeholder="owner/gom">
+              </label>
+              <div class="settings-actions">
+                <button id="check-updates" class="button secondary" type="button">Kiểm tra cập nhật</button>
+                <button id="install-update" class="button primary" type="button" hidden>Khởi động lại để cập nhật</button>
+                <button id="open-update" class="button secondary" type="button" hidden>Mở trang tải</button>
+              </div>
+              <p id="update-status" class="settings-note"></p>
+            </section>
+
+            <section class="settings-section">
+              <h3>Dữ liệu</h3>
+              <div class="settings-actions">
+                <button id="backup-settings" class="button secondary" type="button">Sao lưu cấu hình</button>
+                <button id="export-settings" class="button secondary" type="button">Xuất cấu hình</button>
+                <button id="import-settings" class="button secondary" type="button">Nhập cấu hình</button>
+                <button id="open-data-folder" class="button secondary" type="button">Mở thư mục dữ liệu</button>
+                <button id="reload-all" class="button secondary" type="button">Tải lại tất cả</button>
+              </div>
+              <p class="settings-note" id="settings-data-path"></p>
+            </section>
+
+            <section class="settings-section">
+              <h3>Giới thiệu</h3>
+              <p class="settings-version">Gom <span id="settings-version"></span></p>
+            </section>
+          </div>
+        </div>
+
+        <div id="downloads-panel" class="downloads-panel" role="dialog" aria-modal="true" aria-labelledby="downloads-title" hidden>
+          <div class="downloads-heading">
+            <h2 id="downloads-title">Tải xuống</h2>
+            <div class="downloads-heading-actions">
+              <button id="clear-downloads" class="button secondary" type="button">Xóa đã xong</button>
+              <button id="close-downloads" class="chrome-button" type="button" aria-label="Đóng" title="Đóng"></button>
+            </div>
+          </div>
+          <div id="downloads-list" class="downloads-list"></div>
+          <div id="downloads-empty" class="downloads-empty" hidden>Chưa có tệp tải xuống.</div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="phosphor-icons.js"></script>
+  <script src="icons.js"></script>
+  <script src="app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,68 @@
+{
+  "name": "gom",
+  "version": "0.4.1",
+  "private": true,
+  "description": "Gom social and chat web apps into one lightweight Linux desktop dock",
+  "license": "MIT",
+  "desktopName": "gom",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron . --enable-logging",
+    "test": "node --test",
+    "pack": "electron-builder --dir",
+    "dist": "npm run dist:appimage && npm run dist:rpm",
+    "dist:appimage": "electron-builder --linux AppImage",
+    "dist:rpm": "bash scripts/build-rpm.sh"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "devDependencies": {
+    "electron": "45.5.0",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "dev.gom.app",
+    "productName": "Gom",
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "files": [
+      "src/**/*",
+      "LICENSE",
+      "package.json"
+    ],
+    "extraResources": [
+      "build/icon.png"
+    ],
+    "publish": {
+      "provider": "github",
+      "owner": "OWNER",
+      "repo": "gom"
+    },
+    "linux": {
+      "target": [
+        "AppImage"
+      ],
+      "category": "Network",
+      "icon": "build/icon.png",
+      "syncDesktopName": true,
+      "desktop": {
+        "entry": {
+          "Name": "Gom",
+          "Comment": "Switch between Zalo, WhatsApp, Telegram, Messenger and other web apps",
+          "Keywords": "social;chat;zalo;whatsapp;telegram;messenger;split;",
+          "StartupWMClass": "gom"
+        }
+      }
+    },
+    "appImage": {
+      "artifactName": "Gom-${version}-${arch}.${ext}"
+    }
+  },
+  "dependencies": {
+    "electron-updater": "^6.8.11"
+  }
+}
