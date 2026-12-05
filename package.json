@@ -1,6 +1,6 @@
 {
   "name": "gom",
-  "version": "0.4.1",
+  "version": "0.5.0",
   "private": true,
   "description": "Gom social and chat web apps into one lightweight desktop dock",
   "license": "MIT",

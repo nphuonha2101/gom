@@ -127,8 +127,8 @@ npm run dist
 
 File trong `release/`:
 
-- `Gom-0.4.1-x86_64.AppImage`
-- `Gom-0.4.1-x86_64.rpm`
+- `Gom-0.5.0-x86_64.AppImage`
+- `Gom-0.5.0-x86_64.rpm`
 - `latest-linux.yml` (metadata cho AppImage auto-update)
 
 Chỉ build một định dạng:
@@ -141,7 +141,7 @@ npm run dist:rpm
 Cài RPM:
 
 ```bash
-sudo dnf install ./release/Gom-0.4.1-x86_64.rpm
+sudo dnf install ./release/Gom-0.5.0-x86_64.rpm
 ```
 
 ### Phát hành bản cập nhật
@@ -150,8 +150,8 @@ Repo phát hành là `nphuonha2101/gom` (public). GitHub Actions sẽ build và 
 
 ```bash
 # tăng version trong package.json trước
-git tag v0.4.2
-git push origin main v0.4.2
+git tag v0.5.1
+git push origin main v0.5.1
 ```
 
 Workflow `.github/workflows/release.yml` build AppImage + RPM trên Linux và NSIS trên Windows, upload kèm `latest-linux.yml` / `latest.yml` vào draft release. Kiểm tra draft, test cài/update rồi publish thủ công. AppImage và NSIS tự cập nhật khi có bản mới; RPM mở trang tải.
@@ -175,8 +175,8 @@ sudo dnf remove gom
 AppImage chạy trực tiếp, không cần cài:
 
 ```bash
-chmod +x release/Gom-0.4.1-x86_64.AppImage
-./release/Gom-0.4.1-x86_64.AppImage
+chmod +x release/Gom-0.5.0-x86_64.AppImage
+./release/Gom-0.5.0-x86_64.AppImage
 ```
 
 Gói RPM được tạo trực tiếp bằng `rpmbuild` trong `scripts/build-rpm.sh`.
@@ -191,7 +191,7 @@ npm run dist:win
 
 File trong `release/`:
 
-- `Gom-0.4.1-x64.exe`
+- `Gom-0.5.0-x64.exe`
 - `latest.yml` (metadata cho auto-update)
 
 Nên build trên Windows hoặc dùng GitHub Actions. Cross-build từ Linux cần Wine. Bản chưa ký số có thể bị SmartScreen cảnh báo; thêm chứng chỉ code signing khi phát hành rộng rãi.
