@@ -33,7 +33,7 @@ Gom Zalo, WhatsApp, Telegram, Messenger và các web app khác vào một cửa 
 Yêu cầu Node.js 22 trở lên.
 
 ```bash
-cd /mnt/Projects/gom
+cd /path/to/gom
 npm install
 npm start
 ```
