@@ -89,7 +89,7 @@ Tắt tiếng từng app bằng chuột phải vào icon trên rail. Cùng menu 
 - Bản AppImage có thể tự tải bản mới qua GitHub Releases. Nhập repo dạng `owner/repo` trong **Cài đặt → Cập nhật**.
 - Bản RPM không tự cài; khi có bản mới, Gom mở trang tải RPM.
 - Trước khi cài update, Gom tự backup JSON vào `~/.config/Gom/backups/`.
-- Repo release cần có AppImage, RPM, `latest-linux.yml` và checksum do `electron-builder` tạo.
+- Repo release cần có AppImage, RPM, `.exe` NSIS, `latest-linux.yml`, `latest.yml` và checksum do `electron-builder` tạo.
 
 ## Phím tắt
 
