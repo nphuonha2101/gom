@@ -1,6 +1,6 @@
 # Gom
 
-Gom Zalo, WhatsApp, Telegram, Messenger và các web app khác vào một cửa sổ Linux nhẹ, gọn.
+Gom Zalo, WhatsApp, Telegram, Messenger và các web app khác vào một cửa sổ Linux và Windows nhẹ, gọn.
 
 ## Tính năng
 
@@ -10,7 +10,7 @@ Gom Zalo, WhatsApp, Telegram, Messenger và các web app khác vào một cửa 
 - **Split view:** mở hai web app song song, kéo vạch giữa để đổi kích thước.
 - Giữ **1–3 app gần nhất** (cấu hình trong Cài đặt). App vượt giới hạn sẽ thay app ít dùng nhất.
 - **Multi-account:** thêm nhiều tài khoản cho cùng một dịch vụ (2 Zalo, 2 WhatsApp...), mỗi tài khoản một phiên riêng.
-- Kiểm tra cập nhật AppImage qua GitHub Releases; RPM hiển thị link tải.
+- Kiểm tra cập nhật qua GitHub Releases: AppImage và bản Windows NSIS tự tải/cài; RPM hiển thị link tải.
 - Badge tin chưa đọc trên rail và tooltip khay.
 - Thông báo web có thể bấm để mở đúng app; DND chặn thông báo và âm thanh.
 - Tắt tiếng từng app, đổi độ thu phóng riêng cho từng app.
@@ -146,13 +146,25 @@ sudo dnf install ./release/Gom-0.4.1-x86_64.rpm
 
 ### Phát hành bản cập nhật
 
-Đổi `build.publish.owner` trong `package.json` thành tài khoản GitHub thật (hoặc dùng CLI override), rồi:
+Repo phát hành là `nphuonha2101/gom` (public). GitHub Actions sẽ build và tạo draft release khi push tag:
 
 ```bash
-GH_TOKEN=... npx electron-builder --linux AppImage --publish always
+# tăng version trong package.json trước
+git tag v0.4.2
+git push origin main v0.4.2
 ```
 
-Lệnh này upload AppImage + `latest-linux.yml` lên GitHub Releases. RPM tải lên thủ công cùng release. Trong Gom, đặt **Cài đặt → Cập nhật → Repo GitHub** thành `owner/repo` để kiểm tra bản mới. AppImage tự tải và cài; RPM mở trang tải.
+Workflow `.github/workflows/release.yml` build AppImage + RPM trên Linux và NSIS trên Windows, upload kèm `latest-linux.yml` / `latest.yml` vào draft release. Kiểm tra draft, test cài/update rồi publish thủ công. AppImage và NSIS tự cập nhật khi có bản mới; RPM mở trang tải.
+
+Build thủ công trên máy:
+
+```bash
+npm run dist:appimage   # Linux AppImage
+npm run dist:rpm        # Linux RPM (cần rpmbuild)
+npm run dist:win        # Windows NSIS (chạy trên Windows hoặc Linux + Wine)
+```
+
+Trong **Cài đặt → Cập nhật**, repo mặc định là `nphuonha2101/gom`; có thể nhập repo khác nếu tự host.
 
 Gỡ cài đặt:
 
@@ -168,6 +180,23 @@ chmod +x release/Gom-0.4.1-x86_64.AppImage
 ```
 
 Gói RPM được tạo trực tiếp bằng `rpmbuild` trong `scripts/build-rpm.sh`.
+
+## Đóng gói cho Windows
+
+Bản Windows dùng NSIS, cài theo user hiện tại (không cần quyền admin):
+
+```bash
+npm run dist:win
+```
+
+File trong `release/`:
+
+- `Gom-0.4.1-x64.exe`
+- `latest.yml` (metadata cho auto-update)
+
+Nên build trên Windows hoặc dùng GitHub Actions. Cross-build từ Linux cần Wine. Bản chưa ký số có thể bị SmartScreen cảnh báo; thêm chứng chỉ code signing khi phát hành rộng rãi.
+
+Windows dùng chung dữ liệu với bản Linux qua `app.getPath('userData')`, nhưng đường dẫn là `%APPDATA%\Gom` thay vì `~/.config/Gom`.
 
 ## RAM và thông báo
 
@@ -190,7 +219,7 @@ Electron vẫn có các tiến trình nền cần thiết (browser, GPU, network
 ## Dữ liệu và quyền riêng tư
 
 - Phiên web dùng partition persistent, tách khỏi trình duyệt hệ thống.
-- Cấu hình, app tùy chỉnh, app gần đây và quyền đã cấp nằm trong `~/.config/Gom/`.
+- Cấu hình, app tùy chỉnh, app gần đây và quyền đã cấp nằm trong `~/.config/Gom/` (Linux) hoặc `%APPDATA%\Gom` (Windows).
 - `meta.json` lưu schema profile; `backups/` chứa bản sao JSON trước khi migrate.
 - `instances.json` lưu tài khoản thêm; mỗi tài khoản dùng partition `persist:gom-*` riêng, tài khoản gốc vẫn dùng `persist:socialdock-v1`.
 - Xuất cấu hình gồm preferences, custom app, tài khoản và quyền đã cấp; không chứa cookie hay mật khẩu.
@@ -205,11 +234,12 @@ Electron vẫn có các tiến trình nền cần thiết (browser, GPU, network
 
 ## Lưu ý về bản web
 
-Gom là lớp bọc website, không phải client native. Gọi thoại/video, thông báo nền và chia sẻ màn hình phụ thuộc website, trình duyệt nhúng và chính sách của dịch vụ. Trang web nào hỗ trợ trên Linux thì Gom mới dùng được.
+Gom là lớp bọc website, không phải client native. Gọi thoại/video, thông báo nền và chia sẻ màn hình phụ thuộc website, trình duyệt nhúng và chính sách của dịch vụ. Trang web nào hỗ trợ trên Linux/Windows thì Gom mới dùng được.
 
 ## Cấu trúc
 
 ```text
+.github/workflows/     CI test và release đa nền tảng
 src/
   main.js              Cửa sổ, cache app, split view, tray và IPC
   preload.js           API IPC an toàn cho giao diện
@@ -234,6 +264,7 @@ src/
 build/
   icon.svg             Icon nguồn
   icon.png             Icon ứng dụng và tray
+  icon.ico             Icon Windows NSIS
 scripts/
   build-rpm.sh         Đóng gói RPM bằng rpmbuild
 test/

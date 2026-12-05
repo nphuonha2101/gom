@@ -1,5 +1,8 @@
 'use strict';
 
+const DEFAULT_UPDATE_REPO = 'nphuonha2101/gom';
+const DEFAULT_GLOBAL_SHORTCUT = process.platform === 'win32' ? 'Ctrl+Shift+G' : 'Super+Shift+G';
+
 const DEFAULT_PREFERENCES = Object.freeze({
   lastAppId: 'zalo',
   zoomLevel: 0,
@@ -9,13 +12,13 @@ const DEFAULT_PREFERENCES = Object.freeze({
   startHidden: false,
   autostart: false,
   dnd: false,
-  globalShortcut: 'Super+Shift+G',
+  globalShortcut: DEFAULT_GLOBAL_SHORTCUT,
   globalShortcutEnabled: true,
   maxLiveApps: 3,
   appSettings: {},
   appOrder: [],
   pinned: [],
-  updateRepo: '',
+  updateRepo: DEFAULT_UPDATE_REPO,
 });
 
 function clamp(value, min, max) {
@@ -101,7 +104,9 @@ function normalizePreferences(value) {
     appSettings: normalizeAppSettings(raw.appSettings),
     appOrder: normalizeIdArray(raw.appOrder),
     pinned: normalizeIdArray(raw.pinned),
-    updateRepo: typeof raw.updateRepo === 'string' ? raw.updateRepo.trim().slice(0, 120) : '',
+    updateRepo: typeof raw.updateRepo === 'string' && raw.updateRepo.trim()
+      ? raw.updateRepo.trim().slice(0, 120)
+      : DEFAULT_PREFERENCES.updateRepo,
   };
 }
 

@@ -18,14 +18,23 @@ test('normalizes missing preferences to defaults', () => {
   assert.equal(preferences.startHidden, false);
   assert.equal(preferences.autostart, false);
   assert.equal(preferences.dnd, false);
-  assert.equal(preferences.globalShortcut, 'Super+Shift+G');
+  assert.equal(preferences.globalShortcut, DEFAULT_PREFERENCES.globalShortcut);
+  assert.equal(
+    DEFAULT_PREFERENCES.globalShortcut,
+    process.platform === 'win32' ? 'Ctrl+Shift+G' : 'Super+Shift+G',
+  );
   assert.equal(preferences.globalShortcutEnabled, true);
   assert.equal(preferences.maxLiveApps, 3);
   assert.deepEqual(preferences.recentAppIds, []);
   assert.deepEqual(preferences.appSettings, {});
   assert.deepEqual(preferences.appOrder, []);
   assert.deepEqual(preferences.pinned, []);
-  assert.equal(preferences.updateRepo, '');
+  assert.equal(preferences.updateRepo, 'nphuonha2101/gom');
+});
+
+test('falls back to the default update repo when the setting is empty', () => {
+  assert.equal(normalizePreferences({ updateRepo: '' }).updateRepo, 'nphuonha2101/gom');
+  assert.equal(normalizePreferences({ updateRepo: 'owner/repo' }).updateRepo, 'owner/repo');
 });
 
 test('clamps numeric settings and preserves unknown keys', () => {

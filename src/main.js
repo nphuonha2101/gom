@@ -38,6 +38,7 @@ const { JsonStore } = require('./store');
 const { extractUnreadCount } = require('./unread');
 
 app.setName('Gom');
+if (process.platform === 'win32') app.setAppUserModelId('dev.gom.app');
 
 process.on('unhandledRejection', (error) => {
   console.error('Unhandled rejection:', error);
@@ -503,6 +504,14 @@ async function applyAutostart(enabled) {
     return;
   }
 
+  if (process.platform === 'win32') {
+    app.setLoginItemSettings({
+      openAtLogin: enabled,
+      args: ['--hidden'],
+    });
+    return;
+  }
+
   const file = autostartFile();
   if (!enabled) {
     try {
@@ -697,7 +706,7 @@ async function checkForUpdates() {
   if (!repo) throw new Error('Chưa cấu hình repo GitHub (owner/repo).');
   if (!app.isPackaged) throw new Error('Chỉ kiểm tra cập nhật từ bản đóng gói.');
 
-  if (process.env.APPIMAGE) {
+  if (process.platform === 'win32' || process.env.APPIMAGE) {
     setupUpdater();
     const [owner, name] = repo.split('/');
     autoUpdater.setFeedURL({
@@ -752,7 +761,7 @@ async function checkForUpdates() {
 }
 
 async function installUpdate() {
-  if (!process.env.APPIMAGE) {
+  if (process.platform !== 'win32' && !process.env.APPIMAGE) {
     throw new Error('Bản RPM cần tải và cài thủ công.');
   }
   await backupConfig(
