@@ -179,6 +179,8 @@ chmod +x release/Gom-0.5.0-x86_64.AppImage
 ./release/Gom-0.5.0-x86_64.AppImage
 ```
 
+AppImage không tự tạo entry trong menu ứng dụng. Muốn có icon/menu, tạo `~/.local/share/applications/gom.desktop` trỏ `Exec` tới AppImage (hoặc một wrapper ổn định), đặt `Icon` tới file PNG và `StartupWMClass=gom`; hoặc dùng AppImageLauncher. Nếu tên file AppImage có version, nên dùng wrapper để entry vẫn đúng sau khi auto-update đổi tên file.
+
 Gói RPM được tạo trực tiếp bằng `rpmbuild` trong `scripts/build-rpm.sh`.
 
 ## Đóng gói cho Windows
